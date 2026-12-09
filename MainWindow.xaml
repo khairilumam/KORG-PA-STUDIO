@@ -1,0 +1,81 @@
+<Window x:Class="KorgPaMidiStudio.MainWindow"
+ xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+ xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+ Title="KORG PA MIDI Studio" Height="850" Width="1450" MinHeight="650" MinWidth="1050"
+ Background="{StaticResource AppBg}" Foreground="{StaticResource TextMain}">
+ <DockPanel>
+  <Menu DockPanel.Dock="Top" Background="#20252D" Foreground="#E8EDF2">
+   <MenuItem Header="File"><MenuItem Header="New Project" Click="NewProject_Click"/><MenuItem Header="Open Project..." Click="OpenProject_Click"/><MenuItem Header="Save Project" Click="SaveProject_Click"/><Separator/><MenuItem Header="Exit" Click="Exit_Click"/></MenuItem>
+   <MenuItem Header="Edit"><MenuItem Header="Undo" IsEnabled="False"/><MenuItem Header="Redo" IsEnabled="False"/></MenuItem>
+   <MenuItem Header="Project"/><MenuItem Header="Track"/><MenuItem Header="MIDI"/><MenuItem Header="Style"/><MenuItem Header="Audio"/><MenuItem Header="View"/><MenuItem Header="Tools"/><MenuItem Header="Help"/>
+  </Menu>
+  <Border DockPanel.Dock="Top" Background="#252B34" Padding="8">
+   <WrapPanel VerticalAlignment="Center">
+    <TextBlock Text="KORG PA MIDI STUDIO" FontSize="16" FontWeight="Bold" Margin="6,0,18,0" VerticalAlignment="Center"/>
+    <Button Content="New" Click="NewProject_Click"/><Button Content="Open" Click="OpenProject_Click"/><Button Content="Save" Click="SaveProject_Click"/>
+    <Separator Width="18" Opacity="0"/>
+    <Button Content="▶ Play" Click="Play_Click"/><Button Content="■ Stop" Click="Stop_Click"/><Button Content="● Record" Click="Record_Click"/>
+    <TextBlock Text="Tempo" VerticalAlignment="Center" Margin="14,0,4,0"/><TextBox x:Name="TempoBox" Text="120" Width="55" Padding="5" VerticalContentAlignment="Center"/>
+    <TextBlock Text="Time Signature" VerticalAlignment="Center" Margin="12,0,4,0"/><TextBlock Text="4/4" VerticalAlignment="Center"/>
+    <TextBlock x:Name="TransportStatus" Text="Stopped" Foreground="#63C7F0" VerticalAlignment="Center" Margin="18,0,0,0"/>
+   </WrapPanel>
+  </Border>
+  <Border DockPanel.Dock="Bottom" Background="#20252D" Padding="7">
+   <DockPanel><TextBlock Text="Ready"/><TextBlock x:Name="StatusText" Text="  |  64-track DAW foundation" Foreground="{StaticResource TextMuted}"/></DockPanel>
+  </Border>
+  <Grid>
+   <Grid.RowDefinitions><RowDefinition Height="Auto"/><RowDefinition Height="*"/><RowDefinition Height="230"/></Grid.RowDefinitions>
+   <Border Grid.Row="0" Background="#1D222A" Padding="8">
+    <DockPanel>
+     <TextBlock Text="WORKSPACE MODE" VerticalAlignment="Center" FontWeight="SemiBold" Margin="4,0,14,0"/>
+     <ComboBox x:Name="ModeBox" Width="210" SelectedIndex="2" SelectionChanged="ModeBox_SelectionChanged" Padding="5">
+      <ComboBoxItem Content="Style Mode"/><ComboBoxItem Content="MIDI Song Mode"/><ComboBoxItem Content="DAW Extended Mode"/>
+     </ComboBox>
+     <TextBlock x:Name="ModeDescription" Text="64 internal MIDI tracks — route to KORG Song/Style outputs" VerticalAlignment="Center" Foreground="{StaticResource TextMuted}" Margin="16,0,0,0"/>
+     <Button DockPanel.Dock="Right" Content="Add Track" Click="AddTrack_Click"/>
+    </DockPanel>
+   </Border>
+   <Grid Grid.Row="1">
+    <Grid.ColumnDefinitions><ColumnDefinition Width="285"/><ColumnDefinition Width="*"/></Grid.ColumnDefinitions>
+    <Border Grid.Column="0" Background="{StaticResource PanelBg}" BorderBrush="#39424E" BorderThickness="0,0,1,0">
+     <DockPanel>
+      <TextBlock DockPanel.Dock="Top" Text="TRACK INSPECTOR / TRACK LIST" FontWeight="Bold" Foreground="#9CCFE4" Padding="12"/>
+      <ListView x:Name="TrackList" Background="{StaticResource PanelBg}" BorderThickness="0" Foreground="{StaticResource TextMain}" SelectionChanged="TrackList_SelectionChanged">
+       <ListView.ItemTemplate><DataTemplate>
+        <Border Background="#292F39" CornerRadius="4" Margin="2" Padding="6">
+         <Grid><Grid.ColumnDefinitions><ColumnDefinition Width="28"/><ColumnDefinition Width="*"/><ColumnDefinition Width="34"/><ColumnDefinition Width="34"/><ColumnDefinition Width="34"/></Grid.ColumnDefinitions>
+          <TextBlock Text="{Binding Number}" Foreground="#8F9BA8" VerticalAlignment="Center"/>
+          <StackPanel Grid.Column="1"><TextBlock Text="{Binding Name}" FontWeight="SemiBold"/><TextBlock Text="{Binding Role}" FontSize="10" Foreground="#8F9BA8"/></StackPanel>
+          <CheckBox Grid.Column="2" Content="M" IsChecked="{Binding Mute}" ToolTip="Mute" VerticalAlignment="Center"/>
+          <CheckBox Grid.Column="3" Content="S" IsChecked="{Binding Solo}" ToolTip="Solo" VerticalAlignment="Center"/>
+          <CheckBox Grid.Column="4" Content="R" IsChecked="{Binding RecordArm}" ToolTip="Record Arm" VerticalAlignment="Center"/>
+         </Grid>
+        </Border>
+       </DataTemplate></ListView.ItemTemplate>
+      </ListView>
+     </DockPanel>
+    </Border>
+    <Border Grid.Column="1" Background="#171B21">
+     <DockPanel>
+      <Border DockPanel.Dock="Top" Background="#242A33" Padding="8"><TextBlock Text="ARRANGEMENT — BAR / BEAT TIMELINE" FontWeight="Bold" Foreground="#9CCFE4"/></Border>
+      <ScrollViewer HorizontalScrollBarVisibility="Auto" VerticalScrollBarVisibility="Auto">
+       <StackPanel x:Name="ArrangeCanvas" MinWidth="950"/>
+      </ScrollViewer>
+     </DockPanel>
+    </Border>
+   </Grid>
+   <Border Grid.Row="2" Background="#20252D" BorderBrush="#39424E" BorderThickness="0,1,0,0">
+    <DockPanel>
+     <Border DockPanel.Dock="Top" Background="#292F39" Padding="8"><DockPanel><TextBlock Text="LOWER ZONE EDITOR" FontWeight="Bold" Foreground="#9CCFE4"/><TextBlock x:Name="SelectedTrackText" Text="  |  No track selected" Foreground="{StaticResource TextMuted}"/></DockPanel></Border>
+     <TabControl Background="#20252D" Foreground="{StaticResource TextMain}">
+      <TabItem Header="Piano Roll"><Grid Background="#1A1F26"><TextBlock Text="Piano Roll Editor — implementation stage 2" Foreground="#8F9BA8" HorizontalAlignment="Center" VerticalAlignment="Center" FontSize="16"/></Grid></TabItem>
+      <TabItem Header="Velocity"><Grid Background="#1A1F26"><TextBlock Text="Velocity Lane" Foreground="#8F9BA8" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></TabItem>
+      <TabItem Header="MIDI CC"><Grid Background="#1A1F26"><TextBlock Text="MIDI Controller Editor" Foreground="#8F9BA8" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></TabItem>
+      <TabItem Header="Event List"><Grid Background="#1A1F26"><TextBlock Text="MIDI Event List" Foreground="#8F9BA8" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></TabItem>
+      <TabItem Header="Mixer"><Grid Background="#1A1F26"><TextBlock Text="MIDI Mixer and Routing" Foreground="#8F9BA8" HorizontalAlignment="Center" VerticalAlignment="Center"/></Grid></TabItem>
+     </TabControl>
+    </DockPanel>
+   </Border>
+  </Grid>
+ </DockPanel>
+</Window>
