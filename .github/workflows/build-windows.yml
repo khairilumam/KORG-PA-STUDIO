@@ -1,1 +1,40 @@
-
+name: Build KORG PA MIDI Studio
+on:
+  workflow_dispatch:
+  push:
+    branches: [ main ]
+    tags: [ 'v*' ]
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: windows-latest
+    steps:
+      - name: Checkout source
+        uses: actions/checkout@v4
+      - name: Setup .NET
+        uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 8.0.x
+      - name: Restore
+        run: dotnet restore src/KorgPaMidiStudio/KorgPaMidiStudio.csproj
+      - name: Build
+        run: dotnet build src/KorgPaMidiStudio/KorgPaMidiStudio.csproj -c Release --no-restore
+      - name: Publish self-contained Windows application
+        run: dotnet publish src/KorgPaMidiStudio/KorgPaMidiStudio.csproj -c Release -r win-x64 --self-contained true -p:PublishSingleFile=true -p:IncludeNativeLibrariesForSelfExtract=true -o publish
+      - name: Install Inno Setup
+        run: choco install innosetup --yes --no-progress
+      - name: Build EXE installer
+        run: iscc installer/KorgPaMidiStudio.iss
+      - name: Upload build artifacts
+        uses: actions/upload-artifact@v4
+        with:
+          name: KORG-PA-MIDI-Studio-Windows-x64
+          path: |
+            publish/**
+            installer/output/*.exe
+      - name: Publish GitHub Release
+        if: startsWith(github.ref, 'refs/tags/v')
+        uses: softprops/action-gh-release@v2
+        with:
+          files: installer/output/*.exe
